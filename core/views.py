@@ -1,18 +1,19 @@
 from django.shortcuts import render, redirect
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.conf import settings
+
 from .models import Project
 
 
 def home(request):
     """
-    Portfolio Home View
+    SaaS-style Portfolio Home View
     - Ensures default project exists
     - Displays projects
-    - Handles contact form submissions
+    - Handles contact form with HTML email
     """
 
-    # Ensure default project exists (clean + safe)
+    # Ensure default project exists
     Project.objects.get_or_create(
         title="SkillSwap",
         defaults={
@@ -24,7 +25,7 @@ def home(request):
 
     projects = Project.objects.all()
 
-    # Handle contact form
+    # CONTACT FORM HANDLER
     if request.method == "POST":
         name = request.POST.get("name", "").strip()
         email = request.POST.get("email", "").strip()
@@ -32,38 +33,99 @@ def home(request):
         message = request.POST.get("message", "").strip()
 
         if name and email and message:
-            full_message = f"""
-New Portfolio Contact Message
 
-Name: {name}
-Email: {email}
-Phone: {phone}
+            subject = f"Portfolio Message from {name}"
 
-Message:
-{message}
-            """
+            # HTML EMAIL (PROFESSIONAL SAAS STYLE)
+            html_content = f"""
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {{
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            margin: 0;
+            padding: 20px;
+            color: #e2e8f0;
+        }}
 
-            send_mail(
-                subject=f"Portfolio Contact - {name}",
-                message=full_message,
+        .container {{
+            max-width: 600px;
+            margin: auto;
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }}
+
+        h2 {{
+            color: #38bdf8;
+        }}
+
+        h3 {{
+            color: #38bdf8;
+        }}
+
+        p {{
+            font-size: 14px;
+            line-height: 1.6;
+            color: #cbd5e1;
+        }}
+
+        .footer {{
+            margin-top: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+        }}
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>📩 New Portfolio Message</h2>
+
+    <p><b>Name:</b> {name}</p>
+    <p><b>Email:</b> {email}</p>
+    <p><b>Phone:</b> {phone}</p>
+
+    <hr style="border:1px solid #334155;">
+
+    <h3>Message</h3>
+    <p>{message}</p>
+
+    <div class="footer">
+        Sent from Mwalimu Said Bhahati Portfolio System
+    </div>
+
+</div>
+
+</body>
+</html>
+"""
+
+            email = EmailMultiAlternatives(
+                subject=subject,
+                body=message,  # fallback plain text
                 from_email=settings.EMAIL_HOST_USER,
-                recipient_list=[settings.EMAIL_HOST_USER],
-                fail_silently=False,
+                to=[settings.EMAIL_HOST_USER],
             )
+
+            email.attach_alternative(html_content, "text/html")
+            email.send()
 
         return redirect("home")
 
+    # CONTEXT FOR TEMPLATE
     context = {
         "name": "Mwalimu Said Bhahati",
         "role": "Junior Backend Developer",
         "location": "Mombasa, Kenya",
         "email": "mwalimubhahati@gmail.com",
         "github": "https://github.com/jamalsaid01",
-        "about": (
-            "Detail-oriented Junior Backend Developer trained at Swahili Pot Hub, "
-            "specializing in building scalable, secure, and efficient backend systems "
-            "using Python, Django, and SQL."
-        ),
+        "about": "Backend developer focused on scalable systems using Django, Python, and SQL.",
         "projects": projects,
     }
 

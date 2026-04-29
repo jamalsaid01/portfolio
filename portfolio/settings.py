@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -70,6 +71,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'portfolio.wsgi.application'
 
+JAZZMIN_SETTINGS = {
+    "site_title": "Mwalimu Dashboard",
+    "site_header": "Portfolio Admin",
+    "site_brand": "Dev Panel",
+    "welcome_sign": "Welcome to your SaaS Dashboard",
+    "show_sidebar": True,
+}
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

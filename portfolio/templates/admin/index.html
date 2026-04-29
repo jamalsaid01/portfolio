@@ -1,0 +1,44 @@
+{% extends "admin/index.html" %}
+
+{% block content %}
+
+<style>
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #111827;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+    border: 1px solid #1f2937;
+}
+
+.card h2 {
+    color: #38bdf8;
+    font-size: 28px;
+}
+</style>
+
+<div class="dashboard">
+
+    <div class="card">
+        <h2>{{ app_list.0.models.0.model.objects.count }}</h2>
+        <p>Total Projects</p>
+    </div>
+
+    <div class="card">
+        <h2>{{ app_list.0.models.1.model.objects.count }}</h2>
+        <p>Total Messages</p>
+    </div>
+
+</div>
+
+{{ block.super }}
+
+{% endblock %}
